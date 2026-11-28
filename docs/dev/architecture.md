@@ -12,7 +12,7 @@ Compose Multiplatform 客户端 + Spring Boot 服务端，共享 `common` 模块
 | 语言 / 工具链 | Kotlin 2.4.0、JVM Toolchain 21 |
 | 客户端 | Compose Multiplatform 1.11.1、Ktor Client 3.5.2、kotlinx.serialization |
 | 服务端 | Spring Boot 4.1.1、kotlin-spring、JPA + SQLite（sqlite-jpa） |
-| 目标平台 | `jvm` / `js(browser)` / `wasmJs(browser)` / Android（AGP 9.1.0，入口 `:app:androidApp`） |
+| 目标平台 | `jvm` / `js(browser)` / `wasmJs(browser)` / Android（AGP 版本见根版本目录，入口 `:app:androidApp`） |
 | 构建 | Gradle Wrapper 9.7.1 + `refreshVersions` + `ben-manes.versions` |
 
 ## 2. 顶层目录

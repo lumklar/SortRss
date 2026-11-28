@@ -17,7 +17,7 @@ kotlin-wrappers = "2026.11.4"
 kotlin-insert = "4.2.2"
 # Android
 #https://www.jetbrains.com.cn/en-us/help/kotlin-multiplatform-dev/multiplatform-compatibility-guide.html?utm_source=kotlinblog&utm_medium=cta&utm_campaign=compose-1.6.0#version-compatibility
-agp = "9.5.3"
+agp = "9.3.3"
 androidx-activity = "1.13.0"
 android-compileSdk = "37"
 android-minSdk = "24"

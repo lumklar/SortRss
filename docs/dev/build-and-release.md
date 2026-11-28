@@ -35,6 +35,9 @@ Windows 用 `.\gradlew.bat`，其他环境用 `./gradlew`。
   - 取值优先级见 `docs/dev/build-layout.md` §3.3
 - CI 的 Android job 需 `android-actions/setup-android@v3` + `sdkmanager "platforms;android-37.0" "build-tools;36.0.0"`
   （Runner 不预装 API 37，包名是 `android-37.0`）。
+- **AGP 版本受 IDE 限制**：IDEA 的 Android 插件对 AGP 有硬上限（2026.3.0.1 对应 Android Studio Quail 2，上限 AGP 9.3），
+  超过上限 Gradle Sync 会在 `RESOLVE_PROJECT` 阶段直接失败，且没有兼容开关。升级 AGP 前先确认
+  [Android Studio 与 AGP 兼容表](https://developer.android.com/build/releases/about-agp)，命令行能构建 ≠ IDE 能同步。
 - `:common:api` 的 `kapt`（therapi-scribe）只服务 JVM 侧 springdoc 生成 Swagger 元数据，**必须保留**；
   AGP 9 下 Android kapt 任务不兼容，已在该模块禁用 `kaptAndroid*` / `kaptGenerateStubsAndroid*`。
 
