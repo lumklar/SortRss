@@ -159,3 +159,7 @@ dependencies { androidRuntimeClasspath(libs.compose.uiTooling) }
 - 注解统一用 `androidx.compose.ui.tooling.preview.Preview`（CMP ≥ 1.10 的新注解，旧的 `org.jetbrains.compose.ui.tooling.preview.Preview` 已废弃）。
 - 预览依赖 Android target，纯 js/wasmJs 模块无法预览。
 - `app:androidApp` 用 `debugImplementation(libs.compose.uiTooling)`；`app:desktopApp` 用 `implementation(libs.compose.uiToolingPreview)`。
+- 仓库没有 Compose UI 测试，`gradle/common.gradle.kts` 统一关闭了 Compose 插件的
+  `checkComposeUiTestConfigurationForJs` / `checkComposeUiTestConfigurationForWasmJs`
+  （它们要求 js/wasmJs 声明 `binaries.executable()` 才能为 UI 测试打包 Skiko，对库模块是误报）。
+  将来真要写 Compose UI 测试：给对应 target 加 `binaries.executable()`，并删掉那段关闭逻辑。
