@@ -7,9 +7,7 @@ plugins {
 }
 
 kotlin {
-    jvmToolchain {
-        languageVersion.set(JavaLanguageVersion.of(21))
-    }
+    jvmToolchain(21)
 
     jvm{
     }
@@ -29,7 +27,7 @@ kotlin {
         minSdk = libs.versions.android.minSdk.get().toInt()
 
         compilerOptions {
-            jvmTarget = JvmTarget.JVM_11
+            jvmTarget = JvmTarget.JVM_17
         }
         androidResources {
             enable = false
@@ -42,16 +40,12 @@ kotlin {
     // 配置源集（source sets）
     sourceSets {
         // 公共代码（所有平台共享）
-        val commonMain = getByName("commonMain") {
-            dependencies {
-                implementation(project(":client:contract:data"))
-                implementation(libs.kotlin.insert)
-            }
+        commonMain.dependencies {
+            implementation(project(":client:contract:data"))
+            implementation(libs.kotlin.insert)
         }
-        val commonTest = getByName("commonTest") {
-            dependencies {
-                implementation(libs.kotlin.test)
-            }
+        commonTest.dependencies {
+            implementation(libs.kotlin.test)
         }
     }
 }

@@ -9,9 +9,7 @@ plugins {
 }
 
 kotlin {
-    jvmToolchain {
-        languageVersion.set(JavaLanguageVersion.of(21))
-    }
+    jvmToolchain(21)
 
     jvm{
     }
@@ -31,7 +29,7 @@ kotlin {
         minSdk = libs.versions.android.minSdk.get().toInt()
 
         compilerOptions {
-            jvmTarget = JvmTarget.JVM_11
+            jvmTarget = JvmTarget.JVM_17
         }
         androidResources {
             enable = true
@@ -43,34 +41,25 @@ kotlin {
 
     // 配置源集（source sets）
     sourceSets {
-        androidMain.dependencies {
-            implementation(libs.compose.uiToolingPreview)
-        }
         // 公共代码（所有平台共享）
-        val commonMain = getByName("commonMain") {
-            dependencies {
-                implementation(project(":common:shared"))
-                implementation(project(":client:contract:all"))
-                implementation(project(":client:ui:components"))
-                implementation(libs.compose.runtime)
-                implementation(libs.compose.foundation)
-                implementation(libs.compose.material3)
-                implementation(libs.compose.ui)
-                implementation(libs.compose.components.resources)
-                implementation(libs.compose.uiToolingPreview)
-                implementation(libs.androidx.lifecycle.runtimeCompose)
-                implementation(libs.androidx.lifecycle.viewmodelCompose)
-            }
+        commonMain.dependencies {
+            implementation(project(":common:shared"))
+            implementation(project(":client:contract:all"))
+            implementation(project(":client:ui:components"))
+            implementation(libs.compose.runtime)
+            implementation(libs.compose.foundation)
+            implementation(libs.compose.material3)
+            implementation(libs.compose.ui)
+            implementation(libs.compose.components.resources)
+            implementation(libs.compose.uiToolingPreview)
+            implementation(libs.androidx.lifecycle.runtimeCompose)
+            implementation(libs.androidx.lifecycle.viewmodelCompose)
         }
-        val commonTest = getByName("commonTest") {
-            dependencies {
-                implementation(libs.kotlin.test)
-            }
+        commonTest.dependencies {
+            implementation(libs.kotlin.test)
         }
-        val jsMain = getByName("jsMain") {
-            dependencies {
-                implementation(libs.wrappers.browser)
-            }
+        jsMain.dependencies {
+            implementation(libs.wrappers.browser)
         }
     }
 }

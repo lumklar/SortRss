@@ -7,13 +7,6 @@ plugins {
     alias(libs.plugins.serialization)
 }
 
-
-java {
-    toolchain {
-        languageVersion = JavaLanguageVersion.of(21)
-    }
-}
-
 kotlin {
     jvmToolchain(21)
     jvm {
@@ -38,7 +31,7 @@ kotlin {
         minSdk = libs.versions.android.minSdk.get().toInt()
 
         compilerOptions {
-            jvmTarget = JvmTarget.JVM_11
+            jvmTarget = JvmTarget.JVM_17
         }
         androidResources {
             enable = false
@@ -51,19 +44,15 @@ kotlin {
 
     // 配置源集（source sets）
     sourceSets {
-        val commonMain = getByName("commonMain") {
-            dependencies {
-                implementation(project(":common:domain"))
-                implementation(project(":common:shared"))
-            }
+        commonMain.dependencies {
+            implementation(project(":common:domain"))
+            implementation(project(":common:shared"))
         }
-        val commonTest = getByName("commonTest") {
-            dependencies {
+        commonTest.dependencies {
 //                implementation(libs.kotlin.test)
 //                implementation(libs.kotlin.test.common)
 //                implementation(libs.kotlinx.coroutines.core)
 //                implementation(libs.ktor.client.core)
-            }
         }
     }
 }

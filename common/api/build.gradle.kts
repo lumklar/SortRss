@@ -7,13 +7,9 @@ plugins {
     alias(libs.plugins.kotlin.kapt)
 }
 
-java {
-    toolchain {
-        languageVersion = JavaLanguageVersion.of(21)
-    }
-}
-
 kotlin {
+    jvmToolchain(21)
+
     jvm {
 
     }
@@ -33,7 +29,7 @@ kotlin {
         minSdk = libs.versions.android.minSdk.get().toInt()
 
         compilerOptions {
-            jvmTarget = JvmTarget.JVM_11
+            jvmTarget = JvmTarget.JVM_17
         }
         androidResources {
             enable = false
@@ -45,10 +41,8 @@ kotlin {
 
     // 配置源集（source sets）
     sourceSets {
-        val commonTest = getByName("commonTest") {
-            dependencies {
-                implementation(libs.kotlin.test)
-            }
+        commonTest.dependencies {
+            implementation(libs.kotlin.test)
         }
     }
 }

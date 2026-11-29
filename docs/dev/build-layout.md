@@ -101,3 +101,61 @@
 | 供 Docker 等外部工具读取的文件 | `scripts/<主题>/` |
 | 一次性排查/批处理脚本 | `ai_agents/scripts/`（用完即删） |
 | 新增 `buildSrc` 依赖 | `buildSrc/gradle/libs.versions.toml` + `buildSrc/build.gradle.kts` |
+
+## 4. 各模块 `build.gradle.kts` 的统一写法
+
+新增模块时照抄本节，不要引入第二种写法。以下四类写法全仓库必须一致：
+
+**工具链**：只用 `kotlin { jvmToolchain(21) }` 一种。
+
+```kotlin
+kotlin {
+    jvmToolchain(21)
+    ...
+}
+```
+
+- 它同时配置 Kotlin 与 Java 工具链，因此**不要再写** `java { toolchain { languageVersion = ... } }`（旧模块里两者并存属重复声明，已清理）。
+- 也**不要写** `jvmToolchain { languageVersion.set(JavaLanguageVersion.of(21)) }` 这种展开式。
+- 无 JVM target 的模块（如 `app:webApp` 只有 js/wasmJs）不写工具链配置。
+
+**字节码目标**：工具链 21 是"用哪个 JDK 编译"，Android 另需显式声明字节码 17，二者不冲突。
+
+```kotlin
+android {
+    compilerOptions {
+        jvmTarget = JvmTarget.JVM_17
+    }
+}
+```
+
+`app:androidApp` 是普通 Android 工程（非 KMP），除 `kotlin.compilerOptions.jvmTarget` 外还需在 `android {}` 里写
+`compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }`，
+两处必须同步。KMP 的 `jvm` target 保持工具链默认（21），不额外声明 `jvmTarget`。
+
+**依赖声明**：一律用源集 accessor，不用 `getByName`。
+
+```kotlin
+sourceSets {
+    commonMain.dependencies { implementation(...) }
+    commonTest.dependencies { implementation(libs.kotlin.test) }
+    jsMain.dependencies { implementation(libs.wrappers.browser) }
+    jvmMain.dependencies { implementation(libs.ktor.client.okhttp) }
+}
+```
+
+需要给源集配非依赖项（如 `kotlin.srcDir(...)`）时才用 `commonMain { ... }` 块，不要退回 `getByName`。
+
+**Compose 预览**：注解在 `commonMain`，渲染工具每个模块单独挂（不可传递）。
+
+```kotlin
+// client/ui/components：api 暴露，下游 ui 模块自动获得 @Preview
+commonMain.dependencies { api(libs.compose.uiToolingPreview) }
+
+// 每个要渲染预览的 KMP 模块根级（AGP 9 的 KMP library 插件写法）
+dependencies { androidRuntimeClasspath(libs.compose.uiTooling) }
+```
+
+- 注解统一用 `androidx.compose.ui.tooling.preview.Preview`（CMP ≥ 1.10 的新注解，旧的 `org.jetbrains.compose.ui.tooling.preview.Preview` 已废弃）。
+- 预览依赖 Android target，纯 js/wasmJs 模块无法预览。
+- `app:androidApp` 用 `debugImplementation(libs.compose.uiTooling)`；`app:desktopApp` 用 `implementation(libs.compose.uiToolingPreview)`。

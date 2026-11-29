@@ -13,9 +13,7 @@ plugins {
 kotlin {
     val dataFlavor = getRequiredFlavorEnum<DataFlavor>(DataFlavor.KEY)
 
-    jvmToolchain {
-        languageVersion.set(JavaLanguageVersion.of(21))
-    }
+    jvmToolchain(21)
 
     jvm {
     }
@@ -34,7 +32,7 @@ kotlin {
         compileSdk = libs.versions.android.compileSdk.get().toInt()
         minSdk = libs.versions.android.minSdk.get().toInt()
         compilerOptions {
-            jvmTarget = JvmTarget.JVM_11
+            jvmTarget = JvmTarget.JVM_17
         }
         androidResources {
             enable = false
@@ -44,23 +42,18 @@ kotlin {
     // 配置源集（source sets）
     sourceSets {
         // 公共代码（所有平台共享）
-        val commonMain = getByName("commonMain") {
-            dependencies {
-                implementation(project(":client:contract:all"))
-                implementation(project(":client:ui:app"))
-                implementation(libs.compose.runtime)
-                implementation(libs.kotlin.insert)
-                when (dataFlavor) {
-                    DataFlavor.MOCK -> implementation(project(":client:impl-data:mock"))
-                    DataFlavor.NETWORK -> implementation(project(":client:impl-data:network"))
-                    DataFlavor.LOCAL -> implementation(project(":client:impl-data:local"))
-                }
+        commonMain.dependencies {
+            implementation(project(":client:contract:all"))
+            implementation(project(":client:ui:app"))
+            implementation(libs.compose.runtime)
+            implementation(libs.kotlin.insert)
+            when (dataFlavor) {
+                DataFlavor.MOCK -> implementation(project(":client:impl-data:mock"))
+                DataFlavor.NETWORK -> implementation(project(":client:impl-data:network"))
+                DataFlavor.LOCAL -> implementation(project(":client:impl-data:local"))
             }
         }
-        val commonTest = getByName("commonTest") {
-            dependencies {
-
-            }
+        commonTest.dependencies {
         }
     }
 }

@@ -7,16 +7,12 @@ plugins {
     alias(libs.plugins.android.kmp.library)
 }
 
-java {
-    toolchain {
-        languageVersion = JavaLanguageVersion.of(21)
-    }
-}
-
 // 定义生成目录
 val generatedKotlinDir = layout.buildDirectory.dir("generated/kotlin/commonMain").get().asFile
 
 kotlin {
+    jvmToolchain(21)
+
     jvm {
 
     }
@@ -36,7 +32,7 @@ kotlin {
         minSdk = libs.versions.android.minSdk.get().toInt()
 
         compilerOptions {
-            jvmTarget = JvmTarget.JVM_11
+            jvmTarget = JvmTarget.JVM_17
         }
         androidResources {
             enable = false
@@ -49,17 +45,12 @@ kotlin {
     // 配置源集（source sets）
     sourceSets {
         // 公共代码（所有平台共享）
-        val commonMain = getByName("commonMain") {
+        commonMain {
             // 添加生成的源码目录
             kotlin.srcDir(generatedKotlinDir)
-            dependencies {
-
-            }
         }
-        val commonTest = getByName("commonTest") {
-            dependencies {
-                implementation(libs.kotlin.test)
-            }
+        commonTest.dependencies {
+            implementation(libs.kotlin.test)
         }
     }
 }

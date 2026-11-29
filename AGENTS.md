@@ -102,7 +102,7 @@ Windows 用 `.\gradlew.bat`。日志写 `ai_agents/logs/`。详见 [docs/dev/bui
 | --- | --- |
 | [docs/README.md](docs/README.md) | 文档目录划分与索引 |
 | [docs/dev/architecture.md](docs/dev/architecture.md) | 目录职责、模块清单、分层规则 |
-| [docs/dev/build-layout.md](docs/dev/build-layout.md) | `scripts/` / `gradle/` / `buildSrc/` 逐文件用途 |
+| [docs/dev/build-layout.md](docs/dev/build-layout.md) | `scripts/` / `gradle/` / `buildSrc/` 逐文件用途；各模块构建脚本统一写法（工具链、字节码目标、依赖、预览） |
 | [docs/dev/build-and-release.md](docs/dev/build-and-release.md) | 构建命令、Android/签名、Docker、发布、CI |
 | [docs/dev/versioning.md](docs/dev/versioning.md) | 两套版本目录与同步规则 |
 | [docs/dev/ai-workflow.md](docs/dev/ai-workflow.md) | 完整工作约束、命名、转正、检查清单 |

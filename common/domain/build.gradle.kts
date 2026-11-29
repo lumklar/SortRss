@@ -6,13 +6,9 @@ plugins {
     alias(libs.plugins.android.kmp.library)
 }
 
-java {
-    toolchain {
-        languageVersion = JavaLanguageVersion.of(21)
-    }
-}
-
 kotlin {
+    jvmToolchain(21)
+
     jvm {
 
     }
@@ -32,7 +28,7 @@ kotlin {
         minSdk = libs.versions.android.minSdk.get().toInt()
 
         compilerOptions {
-            jvmTarget = JvmTarget.JVM_11
+            jvmTarget = JvmTarget.JVM_17
         }
         androidResources {
             enable = false
@@ -45,11 +41,9 @@ kotlin {
     // 配置源集（source sets）
     sourceSets {
         // 公共代码（所有平台共享）
-        val commonTest = getByName("commonTest") {
-            dependencies {
-                implementation(libs.kotlin.test)
-                implementation(libs.kotlin.serialization)
-            }
+        commonTest.dependencies {
+            implementation(libs.kotlin.test)
+            implementation(libs.kotlin.serialization)
         }
     }
 }
