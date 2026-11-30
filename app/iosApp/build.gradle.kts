@@ -7,7 +7,8 @@ plugins {
 kotlin {
     jvmToolchain(21)
 
-    val iosTargets = listOf(iosX64(), iosArm64(), iosSimulatorArm64())
+    // Compose 1.12.2 未提供 iosX64 的 klib；XCFramework 也只含 device(arm64) + simulator(arm64)
+    val iosTargets = listOf(iosArm64(), iosSimulatorArm64())
     iosTargets.forEach { target ->
         target.binaries.framework {
             baseName = "SortRss"
