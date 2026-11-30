@@ -22,7 +22,9 @@ dependencies {
 // 安装包图标来自共用品牌模块 app:brand；各平台只吃自己认的格式。
 // 用 Provider 引用产物，保持配置缓存兼容；打包任务前先生成图标。
 val brandDesktopIcons = project(":app:brand").layout.buildDirectory.dir("icons/desktop")
-tasks.matching { it.name.startsWith("package") || it.name.contains("Distribution") }.configureEach {
+tasks.matching {
+    it.name.startsWith("package") || it.name.contains("Distribution") || it.name.contains("Distributable")
+}.configureEach {
     dependsOn(":app:brand:generateIcons")
 }
 
