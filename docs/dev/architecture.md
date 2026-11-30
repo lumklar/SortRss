@@ -19,7 +19,7 @@ Compose Multiplatform 客户端 + Spring Boot 服务端，共享 `common` 模块
 
 | 目录 | 职责 | 边界约束 |
 | --- | --- | --- |
-| `app/` | 各平台**入口壳**：启动、打包、平台适配 | 只放平台启动相关代码，业务逻辑不得写在这里 |
+| `app/` | 各平台**入口壳**：启动、打包、平台适配；`app/brand` 放共用品牌图标 | 只放平台启动相关代码，业务逻辑不得写在这里 |
 | `client/` | KMP 客户端：契约、数据实现、UI | 只依赖 `common/*`，不得被 `common/*` 反向依赖 |
 | `common/` | 跨端共享层：领域、业务、契约、基础设施 | 客户端与服务端共用，禁止引入 `client/*`、`server/*` |
 | `server/` | Spring Boot 服务端（分层架构） | 只有 `server:bootstrap` 是可执行入口 |
@@ -36,6 +36,7 @@ Compose Multiplatform 客户端 + Spring Boot 服务端，共享 `common` 模块
 ## 3. 模块清单（`settings.gradle.kts` 实际 include 的）
 
 ```
+:app:brand                  共用品牌图标源与转换（无代码，仅构建产物）
 :app:webApp                 wasmJs 浏览器端入口
 :app:desktopApp             JVM 桌面端入口
 :app:androidApp             Android 入口（assembleDebug 可产出 APK）

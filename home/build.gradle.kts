@@ -17,13 +17,9 @@ node {
     npmVersion = "11.19.1"      // 直接赋值（随 Node 24.22.3 捆绑）
 }
 
-// 注册转换任务
-tasks.register<com.github.gradle.node.npm.task.NpmTask>("convertFavicon") {
-    dependsOn("npmInstall")               // 确保依赖已安装
-    args.set(listOf("run", "convert-favicon"))
-    inputs.file("src/favicon.svg")         // 增量构建：当 SVG 变化时才执行
-    outputs.file(layout.buildDirectory.file("dist/favicon.ico")) // 输出位置
-}
+// 品牌图标来自共用模块 app:brand，本模块只负责把 favicon 放进静态站分发根目录。
+// 不再自行转换：SVG 源与 ico 均由 app:brand 统一产出。
+val brandWebIcons = project(":app:brand").layout.buildDirectory.dir("icons/web")
 
 // -------- 压缩前端资源 ----------
 tasks.register<com.github.gradle.node.npm.task.NpmTask>("compressFrontend") {
@@ -38,7 +34,7 @@ fun Project.createDistributionTask(taskName: String, docsTaskName: String): Task
     return tasks.register<Sync>(taskName) {
         dependsOn(
             "compressFrontend",
-            "convertFavicon",
+            ":app:brand:generateIcons",
             project(":docs").tasks.named(docsTaskName),
             project(":app:webApp").tasks.named("wasmJsBrowserDistribution")
         )
@@ -59,6 +55,11 @@ fun Project.createDistributionTask(taskName: String, docsTaskName: String): Task
 
         val repoUrl = getConfigString(PropertiesContant.REPO_URL, "https://github.com/lumklar/SortRss")
         inputs.property("repoUrl", repoUrl)
+
+        // 品牌图标（来自 app:brand）
+        from(brandWebIcons) {
+            include("favicon.svg", "favicon.ico")
+        }
 
         // 压缩后的前端资源
         from(layout.buildDirectory.dir("compressed")) {

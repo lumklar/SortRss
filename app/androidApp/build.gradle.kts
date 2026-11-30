@@ -80,9 +80,29 @@ dependencies {
     debugImplementation(libs.compose.uiTooling)
 }
 
+// 启动图标来自共用品牌模块 app:brand，避免各端各存一份 PNG。
+// 用 Provider 引用产物目录，保持配置缓存兼容；资源合并任务前先生成图标。
+// AGP 的 SourceSet API 不接受 Provider（Android Studio 无法判断是生成目录还是静态目录），
+// 这里解析成固定 File；任务依赖显式声明，不依赖 Gradle 从 Provider 自动推断。
+val brandAndroidRes = project(":app:brand").layout.buildDirectory.dir("icons/android/res").get().asFile
+// 凡是用到该 res 目录的 AGP 任务都要显式依赖图标生成，否则 Gradle 9 会报隐式依赖。
+// 覆盖 map*SourceSetPaths / *Resources / package* / assemble* 等变体任务。
+tasks.matching {
+    it.name.contains("SourceSetPaths") || it.name.contains("Resources") ||
+            it.name.startsWith("package") || it.name.startsWith("assemble") || it.name == "preBuild"
+}.configureEach {
+    dependsOn(":app:brand:generateIcons")
+}
+
 android {
     namespace = "com.github.lumklar.sortrss"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
+
+    sourceSets {
+        getByName("main") {
+            res.srcDir(brandAndroidRes)
+        }
+    }
 
     // 版本号跟随根项目 gradle.properties，避免多处硬编码不一致。
     // versionCode 必须是单调递增的整数（系统靠它判断覆盖安装是否允许），

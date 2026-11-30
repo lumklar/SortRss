@@ -6,6 +6,18 @@ plugins {
     alias(libs.plugins.compose.multiplatform)
 }
 
+// 品牌图标来自共用模块 app:brand，web 分发目录自动带上 favicon。
+// 用 Provider 引用产物目录，保持配置缓存兼容。
+val brandWebIcons = project(":app:brand").layout.buildDirectory.dir("icons/web")
+
+tasks.matching { it.name in setOf("jsBrowserDistribution", "wasmJsBrowserDistribution") }.configureEach {
+    dependsOn(":app:brand:generateIcons")
+    // Kotlin/JS 的浏览器分发任务是 Sync，用 from 追加静态文件
+    (this as org.gradle.api.tasks.Sync).from(brandWebIcons) {
+        include("favicon.svg", "favicon.ico")
+    }
+}
+
 kotlin {
     // 配置 Kotlin/JS target
     js {
