@@ -26,6 +26,8 @@ import java.nio.channels.FileLock
 import java.nio.file.Files
 import java.nio.file.Paths
 import java.nio.file.attribute.PosixFilePermission
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.locks.ReentrantLock
 import javax.inject.Inject
 
 /**
@@ -83,24 +85,37 @@ internal abstract class ReleasePublishTask @Inject constructor(
 
         /** tar 权限位：0644（普通文件） */
         private const val MODE_REGULAR = 420
+
+        /**
+         * 同一 JVM 内按锁文件规范路径串行化。
+         * FileChannel.lock() 对同一 JVM 内已加锁的文件再次加锁会直接抛 OverlappingFileLockException，
+         * 因此必须先在本进程内排队，再交给文件锁处理跨进程竞争。
+         */
+        private val jvmLocks = ConcurrentHashMap<String, ReentrantLock>()
     }
 
     @TaskAction
     fun publish() {
-        // ========== 0. 获取模块级跨进程文件锁 ==========
+        // ========== 0. 获取模块级锁：JVM 内排队 + 跨进程文件锁 ==========
         // 同一模块的多个发布任务会各自启动嵌套 Gradle 构建并写同一 build 目录；
-        // 文件锁（而非 JVM 内 ReentrantLock）才能同时覆盖 --parallel 与多个 Gradle 进程并行的场景。
+        // 任务图的 mustRunAfter 只约束调度顺序，不覆盖 JVM 内锁重入，也不能阻止另一个 Gradle 进程。
         val buildDir = targetBuildDir.get()
         val lockFile = File(buildDir, "release-publish.lock")
         lockFile.parentFile.mkdirs()
 
-        RandomAccessFile(lockFile, "rw").use { raf ->
-            val lock: FileLock = raf.channel.lock() // 阻塞直到获得独占锁
-            try {
-                publishLocked()
-            } finally {
-                lock.release()
+        val jvmLock = jvmLocks.computeIfAbsent(lockFile.canonicalPath) { ReentrantLock() }
+        jvmLock.lock()
+        try {
+            RandomAccessFile(lockFile, "rw").use { raf ->
+                val lock: FileLock = raf.channel.lock() // 阻塞直到获得其它进程的独占锁
+                try {
+                    publishLocked()
+                } finally {
+                    lock.release()
+                }
             }
+        } finally {
+            jvmLock.unlock()
         }
     }
 
