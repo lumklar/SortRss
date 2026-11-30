@@ -19,6 +19,13 @@ dependencies {
 
     implementation(libs.compose.uiToolingPreview)
 }
+// 安装包图标来自共用品牌模块 app:brand；各平台只吃自己认的格式。
+// 用 Provider 引用产物，保持配置缓存兼容；打包任务前先生成图标。
+val brandDesktopIcons = project(":app:brand").layout.buildDirectory.dir("icons/desktop")
+tasks.matching { it.name.startsWith("package") || it.name.contains("Distribution") }.configureEach {
+    dependsOn(":app:brand:generateIcons")
+}
+
 compose.desktop {
     application {
         mainClass = "io.github.lumklar.sortrss.app.desktop.MainKt"
@@ -33,6 +40,17 @@ compose.desktop {
                 TargetFormat.Rpm,  // Linux (Red Hat/Fedora/CentOS)
                 TargetFormat.AppImage, // Linux
             )
+
+            // 各平台只接受自己的图标格式，统一从 brand 产物取
+            windows {
+                iconFile.set(brandDesktopIcons.map { it.file("icon.ico") })
+            }
+            macOS {
+                iconFile.set(brandDesktopIcons.map { it.file("icon.icns") })
+            }
+            linux {
+                iconFile.set(brandDesktopIcons.map { it.file("icon.png") })
+            }
             // 安装名与发布产物名统一从 ReleaseNames 读取，避免两处字面量漂移：
             // 安装名 SortRSS（用户可见），产物名小写 sortrss-*（下载文件名）。
             packageName = ReleaseNames.PACKAGE_NAME

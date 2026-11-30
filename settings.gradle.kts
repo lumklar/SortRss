@@ -49,6 +49,7 @@ plugins {
 
 // 包含子模块
 //include(":app")
+include(":app:brand")
 include(":app:webApp")
 include(":app:desktopApp")
 include(":app:androidApp")

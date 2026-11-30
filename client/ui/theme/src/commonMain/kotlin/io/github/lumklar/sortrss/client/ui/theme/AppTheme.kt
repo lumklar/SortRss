@@ -6,11 +6,6 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
-import com.github.lumklar.theme.generated.resources.Res
-import com.github.lumklar.theme.generated.resources.noto
-import org.jetbrains.compose.resources.Font
 
 
 // 预留基础配色，可按需扩展品牌色
@@ -31,29 +26,23 @@ fun AppTheme(
 ) {
     val colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme
 
-    //TODO 仅web平台加载字体解决无中文字体问题？
-    // 1. 加载字体
-    val notoFontFamily = FontFamily(
-        Font(Res.font.noto, FontWeight.Normal)
-    )
-
-    // 2. 定义自定义排版（覆盖需要修改的样式）
+    // 字体按平台提供：web 打包 Noto，jvm/android 使用系统字体
     val customTypography = Typography(
-        displayLarge = MaterialTheme.typography.displayLarge.copy(fontFamily = notoFontFamily),
-        displayMedium = MaterialTheme.typography.displayMedium.copy(fontFamily = notoFontFamily),
-        displaySmall = MaterialTheme.typography.displaySmall.copy(fontFamily = notoFontFamily),
-        headlineLarge = MaterialTheme.typography.headlineLarge.copy(fontFamily = notoFontFamily),
-        headlineMedium = MaterialTheme.typography.headlineMedium.copy(fontFamily = notoFontFamily),
-        headlineSmall = MaterialTheme.typography.headlineSmall.copy(fontFamily = notoFontFamily),
-        titleLarge = MaterialTheme.typography.titleLarge.copy(fontFamily = notoFontFamily),
-        titleMedium = MaterialTheme.typography.titleMedium.copy(fontFamily = notoFontFamily),
-        titleSmall = MaterialTheme.typography.titleSmall.copy(fontFamily = notoFontFamily),
-        labelLarge = MaterialTheme.typography.labelLarge.copy(fontFamily = notoFontFamily),
-        labelMedium = MaterialTheme.typography.labelMedium.copy(fontFamily = notoFontFamily),
-        labelSmall = MaterialTheme.typography.labelSmall.copy(fontFamily = notoFontFamily),
-        bodyLarge = MaterialTheme.typography.bodyLarge.copy(fontFamily = notoFontFamily),
-        bodyMedium = MaterialTheme.typography.bodyMedium.copy(fontFamily = notoFontFamily),
-        bodySmall = MaterialTheme.typography.bodySmall.copy(fontFamily = notoFontFamily)
+        displayLarge = MaterialTheme.typography.displayLarge.copy(fontFamily = appFontFamily()),
+        displayMedium = MaterialTheme.typography.displayMedium.copy(fontFamily = appFontFamily()),
+        displaySmall = MaterialTheme.typography.displaySmall.copy(fontFamily = appFontFamily()),
+        headlineLarge = MaterialTheme.typography.headlineLarge.copy(fontFamily = appFontFamily()),
+        headlineMedium = MaterialTheme.typography.headlineMedium.copy(fontFamily = appFontFamily()),
+        headlineSmall = MaterialTheme.typography.headlineSmall.copy(fontFamily = appFontFamily()),
+        titleLarge = MaterialTheme.typography.titleLarge.copy(fontFamily = appFontFamily()),
+        titleMedium = MaterialTheme.typography.titleMedium.copy(fontFamily = appFontFamily()),
+        titleSmall = MaterialTheme.typography.titleSmall.copy(fontFamily = appFontFamily()),
+        labelLarge = MaterialTheme.typography.labelLarge.copy(fontFamily = appFontFamily()),
+        labelMedium = MaterialTheme.typography.labelMedium.copy(fontFamily = appFontFamily()),
+        labelSmall = MaterialTheme.typography.labelSmall.copy(fontFamily = appFontFamily()),
+        bodyLarge = MaterialTheme.typography.bodyLarge.copy(fontFamily = appFontFamily()),
+        bodyMedium = MaterialTheme.typography.bodyMedium.copy(fontFamily = appFontFamily()),
+        bodySmall = MaterialTheme.typography.bodySmall.copy(fontFamily = appFontFamily())
     )
 
     MaterialTheme(

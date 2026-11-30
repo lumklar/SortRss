@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="SortRss">
+    <rect width="64" height="64" rx="16" fill="#FF7A1A" />
+    <g fill="#FFFFFF">
+        <rect x="11" y="11" width="17" height="17" rx="5" />
+        <rect x="11" y="36" width="17" height="17" rx="5" />
+        <rect x="36" y="36" width="17" height="17" rx="5" />
+    </g>
+    <rect x="38" y="8" width="17" height="17" rx="5" fill="#FFE2CC" />
+</svg>

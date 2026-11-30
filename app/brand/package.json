@@ -1,0 +1,13 @@
+{
+  "name": "sortrss-brand-icons",
+  "version": "1.0.0",
+  "private": true,
+  "devDependencies": {
+    "sharp": "^0.35.5",
+    "to-ico": "^1.1.5",
+    "@fiahfy/icns": "^0.0.7"
+  },
+  "scripts": {
+    "generate-icons": "node generate-icons.js"
+  }
+}

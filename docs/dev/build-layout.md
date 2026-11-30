@@ -163,3 +163,20 @@ dependencies { androidRuntimeClasspath(libs.compose.uiTooling) }
   `checkComposeUiTestConfigurationForJs` / `checkComposeUiTestConfigurationForWasmJs`
   （它们要求 js/wasmJs 声明 `binaries.executable()` 才能为 UI 测试打包 Skiko，对库模块是误报）。
   将来真要写 Compose UI 测试：给对应 target 加 `binaries.executable()`，并删掉那段关闭逻辑。
+
+## 5. `app:brand`：共用品牌图标模块
+
+`app:brand` 是纯构建模块（`base` + node 插件，无 KMP target、无 Kotlin 源码），
+不适用第 4 节的工具链 / 源集约定。它持有唯一品牌源 `src/favicon.svg`，
+`generateIcons` 任务用 sharp + to-ico + `@fiahfy/icns` 一次生成三端图标：
+
+- `build/icons/web/`：favicon.svg + favicon.ico（webApp、home 静态站）
+- `build/icons/android/res/`：5 档 mipmap ic_launcher.png（androidApp 的 `res.srcDir`）
+- `build/icons/desktop/`：icon.ico / icon.icns / icon.png（desktopApp 的 `iconFile`）
+
+各消费模块用字符串路径 `":app:brand:generateIcons"` 声明任务依赖，
+产物目录用 `layout.buildDirectory.dir(...)` 的 Provider 引用（AGP 的 `res.srcDir` 例外，
+须解析成固定 File，因 Android Studio 不接受 Provider）。
+
+**Node 工具链**：`node { download = false }` 用系统 Node——node-gradle 下载的 npm 11.19.1
+在本机 Windows 上会异常退出（0xC0000005），系统 npm 正常。图标是低频构建步骤，不锁版本可接受。
