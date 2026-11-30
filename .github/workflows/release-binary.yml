@@ -46,6 +46,10 @@ jobs:
           - group: mac
             os: macos-15                # Apple Silicon arm64
 
+          # iOS（framework/XCFramework 只能在 macOS + Xcode 上构建）
+          - group: ios
+            os: macos-15
+
           # Linux（提供 x64 和 arm64；deb/rpm/app-image 名称带架构后缀，互不冲突）
           - group: linux
             os: ubuntu-latest     # x64
@@ -65,6 +69,19 @@ jobs:
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
+
+      - name: Cache Kotlin/Native toolchain
+        if: matrix.group == 'ios'
+        uses: actions/cache@v4
+        with:
+          path: ~/.konan
+          key: ${{ runner.os }}-konan-${{ hashFiles('gradle/libs.versions.toml', '**/*.gradle.kts') }}
+          restore-keys: |
+            ${{ runner.os }}-konan-
+
+      - name: Show Xcode version
+        if: matrix.group == 'ios'
+        run: xcodebuild -version
 
       # v3 默认 packages 为 "tools platform-tools"，其中 legacy `tools` 包已从
       # Google 仓库下架，sdkmanager 会直接失败；v4 默认只装 platform-tools。

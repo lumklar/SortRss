@@ -9,11 +9,11 @@ Compose Multiplatform 客户端 + Spring Boot 服务端，共享 `common` 模块
 
 | 项 | 值 |
 | --- | --- |
-| 语言 / 工具链 | Kotlin 2.4.0、JVM Toolchain 21 |
-| 客户端 | Compose Multiplatform 1.11.1、Ktor Client 3.5.2、kotlinx.serialization |
-| 服务端 | Spring Boot 4.1.1、kotlin-spring、JPA + SQLite（sqlite-jpa） |
-| 目标平台 | `jvm` / `js(browser)` / `wasmJs(browser)` / Android（AGP 版本见根版本目录，入口 `:app:androidApp`） |
-| 构建 | Gradle Wrapper 9.7.1 + `refreshVersions` + `ben-manes.versions` |
+| 语言 / 工具链 | Kotlin 2.4.21、JVM Toolchain 21 |
+| 客户端 | Compose Multiplatform 1.12.2、Ktor Client 3.6.2、kotlinx.serialization |
+| 服务端 | Spring Boot 4.2.0、kotlin-spring、JPA + SQLite（sqlite-jpa） |
+| 目标平台 | `jvm` / `js(browser)` / `wasmJs(browser)` / Android（入口 `:app:androidApp`） / iOS（入口 `:app:iosApp`，`iosX64` / `iosArm64` / `iosSimulatorArm64`，产出 XCFramework；Xcode App 壳与签名尚未纳入） |
+| 构建 | Gradle Wrapper 9.9.2 + `refreshVersions` + `ben-manes.versions` |
 
 ## 2. 顶层目录
 
@@ -40,6 +40,7 @@ Compose Multiplatform 客户端 + Spring Boot 服务端，共享 `common` 模块
 :app:webApp                 wasmJs 浏览器端入口
 :app:desktopApp             JVM 桌面端入口
 :app:androidApp             Android 入口（assembleDebug 可产出 APK）
+:app:iosApp                 iOS 入口（Compose → UIViewController；产出 SortRss.framework / XCFramework）
 
 :client:composer            客户端组装 / 依赖注入
 :client:contract:data       客户端数据契约（接口、模型）

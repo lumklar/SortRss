@@ -21,6 +21,10 @@ kotlin {
         browser()
     }
 
+    iosX64()
+    iosArm64()
+    iosSimulatorArm64()
+
     android {
         namespace = "io.github.lumklar.sortrss.client.impl.data.network"
         compileSdk = libs.versions.android.compileSdk.get().toInt()

@@ -25,9 +25,10 @@ kotlin {
     wasmJs {
         browser()
     }
-//    iosX64()
-//    iosArm64()
-//    iosSimulatorArm64()
+
+    iosX64()
+    iosArm64()
+    iosSimulatorArm64()
 
     android {
         namespace = "io.github.lumklar.sortrss.common.foundation"
@@ -71,9 +72,9 @@ kotlin {
 //        androidMain.dependencies {
 //            implementation(libs.ktor.client.android)
 //        }
-//        iosMain.dependencies {
-//            implementation(libs.ktor.client.darwin)
-//        }
+        iosMain.dependencies {
+            implementation(libs.ktor.client.darwin)
+        }
         jvmTest.dependencies {
             implementation(libs.wiremock)
             implementation(libs.kotlin.test.junit5)

@@ -21,9 +21,10 @@ kotlin {
     wasmJs {
         browser()
     }
-//    iosX64()
-//    iosArm64()
-//    iosSimulatorArm64()
+
+    iosX64()
+    iosArm64()
+    iosSimulatorArm64()
 
     android {
         namespace = "io.github.lumklar.sortrss.common.business"

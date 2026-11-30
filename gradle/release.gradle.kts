@@ -64,6 +64,23 @@ registerReleaseTasks(
             group = "android",
             architectureIndependent = true,
         ),
+        // ========== iOS ==========
+        // XCFramework 同时含 device(arm64) 与 simulator(arm64) slice，
+        // 与 runner 自身架构无关，因此按架构无关产物命名。
+        ReleaseConfig(
+            target = "xcframework",
+            moduleName = ":app:iosApp",
+            moduleTask = "assembleReleaseXCFramework",
+            artifactRelativePath = "xcframework/SortRss.xcframework",
+            compression = CompressionMode.GZIP,
+            envVarsCombinations = listOf(
+                listOf(
+                    DataFlavor.NETWORK
+                )
+            ),
+            group = "ios",
+            architectureIndependent = true,
+        ),
         // ========== macOS ==========
         // jpackage 产物名可能带架构后缀，用通配符匹配；
         // 输出名由 renameTo 统一加 -x64 / -arm64 后缀（见 ReleaseExtensions）。

@@ -13,7 +13,7 @@
 
 SortRss：智能 RSS 聚合 / 排序 / 管理工具。Kotlin Multiplatform 单仓多模块，
 Compose Multiplatform 客户端 + Spring Boot 服务端，共享 `common`。
-Kotlin 2.4.0 / JDK 21 / Gradle 9.7.1；目标平台 `jvm`、`js`、`wasmJs`、Android。
+Kotlin 2.4.21 / JDK 21 / Gradle 9.9.2；目标平台 `jvm`、`js`、`wasmJs`、Android、iOS（入口 `:app:iosApp`，产出 XCFramework；Xcode App 壳与签名尚未纳入）。
 
 ## 2. 目录地图
 
@@ -54,7 +54,7 @@ Kotlin 2.4.0 / JDK 21 / Gradle 9.7.1；目标平台 `jvm`、`js`、`wasmJs`、An
 | `version-overrides.properties` | 临时覆盖声明：`BOM 属性名=版本目录别名`，当前为空 |
 | `docker.gradle.kts` | 读 `docker.*` 配置，注册 `jvm-wasmJs` 镜像构建与多架构推送任务 |
 | `release.gradle.kts` | `registerReleaseTasks(...)`：各平台产物 `release-*` / `release-all` |
-| `wrapper/` | Gradle Wrapper 9.7.1（jar + properties），勿手改 |
+| `wrapper/` | Gradle Wrapper 9.9.2（jar + properties），勿手改 |
 
 ### 3.3 `buildSrc/`
 
@@ -92,6 +92,7 @@ gradlew :app:webApp:wasmJsBrowserDistribution
 gradlew :app:androidApp:assembleDebug
 gradlew :server:bootstrap:bootRun
 gradlew release-apk-network                    # 产物 build/release/
+gradlew release-ios                            # 仅 macOS，产物 build/release/sortrss-xcframework-network-*.tar.gz
 ```
 
 Windows 用 `.\gradlew.bat`。日志写 `ai_agents/logs/`。详见 [docs/dev/build-and-release.md](docs/dev/build-and-release.md)。

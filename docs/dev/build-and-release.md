@@ -12,6 +12,7 @@ Windows 用 `.\gradlew.bat`，其他环境用 `./gradlew`。
 | Web（wasmJs） | `gradlew :app:webApp:wasmJsBrowserDistribution` | `app/webApp/build/dist/wasmJs/productionExecutable` |
 | 桌面端运行 | `gradlew :app:desktopApp:run` | `mainClass = io.github.lumklar.sortrss.app.desktop.MainKt` |
 | Android debug APK | `gradlew :app:androidApp:assembleDebug` | `app/androidApp/build/outputs/apk/debug/` |
+| iOS XCFramework（仅 macOS） | `gradlew :app:iosApp:assembleReleaseXCFramework` | `app/iosApp/build/xcframework/SortRss.xcframework` |
 | 服务端 | `gradlew :server:bootstrap:bootRun` | 唯一可执行入口 |
 | 文档站 | `gradlew :docs:mkdocsBuild` | 产物同步到 `docs/build/dist` |
 | 首页+文档+demo 组装 | `gradlew :home:prepareDistributionWithMike` | `home/build/dist`（docs / demo / 静态站） |
@@ -41,7 +42,24 @@ Windows 用 `.\gradlew.bat`，其他环境用 `./gradlew`。
 - `:common:api` 的 `kapt`（therapi-scribe）只服务 JVM 侧 springdoc 生成 Swagger 元数据，**必须保留**；
   AGP 9 下 Android kapt 任务不兼容，已在该模块禁用 `kaptAndroid*` / `kaptGenerateStubsAndroid*`。
 
-## 3. Docker
+## 3. iOS
+
+- `client/*` 与 `common/*` 的 KMP 模块均启用 `iosX64()` / `iosArm64()` / `iosSimulatorArm64()`，
+  以便共享代码产出 iOS `.klib`；**入口与 framework 只放在 `:app:iosApp`**，不在 `client:composer` 里打包。
+- `:app:iosApp` 的 `iosMain` 提供 `createSortRssViewController()`，把 `CLIENT()` 包装成
+  `UIViewController`；framework 的 `baseName = SortRss`，静态库。Swift 侧调用
+  `IosAppKt.createSortRssViewController()` 即可拿到 Compose 视图控制器。
+- `:app:iosApp:assembleReleaseXCFramework` 依赖 `linkReleaseFrameworkIosArm64` 与
+  `linkReleaseFrameworkIosSimulatorArm64`，再调用 `xcodebuild -create-xcframework` 合成
+  `app/iosApp/build/xcframework/SortRss.xcframework`（device + simulator）。
+- `common:foundation` 的 `iosMain` 引入 `ktor-client-darwin`，`client:ui:theme` 的 `iosMain` 提供
+  `appFontFamily()` 的 `FontFamily.SansSerif` 实现。
+- **Apple 最终二进制只能在 macOS 上构建**：Windows/Linux 本机可改代码与跑 JVM/Web/Android 校验，
+  不能产出 iOS framework 或 Xcode App。CI 已并入 `.github/workflows/release-binary.yml` 的
+  `ios` 组（`macos-15`），产物随 tag release 上传；**尚未包含 Xcode App 壳、签名与 TestFlight 上传**。
+- `FLAVOR_DATA=network` 由发布配置注入；本地在 macOS 上手动构建时也要显式指定，否则走 `gradle.properties` 默认的 `mock`。
+
+## 4. Docker
 
 在根项目执行（任务由 `buildSrc` 的 `createDockerTask` 生成）：
 
@@ -67,7 +85,7 @@ Windows 用 `.\gradlew.bat`，其他环境用 `./gradlew`。
   锁文件在根项目 `build/docker-locks/`，不入库；不同平台/风味的镜像可以并行，相同标签串行。
 - Dockerfile 见 `scripts/docker/jvm-with-frontend/`，构建上下文是仓库根。
 
-## 4. 发布产物
+## 5. 发布产物
 
 `gradlew release-<target>` / `release-<group>` / `release-all`，产物统一落根 `build/release/`：
 
@@ -77,6 +95,7 @@ Windows 用 `.\gradlew.bat`，其他环境用 `./gradlew`。
 | `wasmjs` | `:app:webApp:wasmJsBrowserDistribution` | GZIP 压缩 |
 | `js` | `:app:webApp:jsBrowserDistribution` | GZIP 压缩 |
 | `apk` | `:app:androidApp:assembleRelease` | NETWORK flavor，需签名配置 |
+| `xcframework` | `:app:iosApp:assembleReleaseXCFramework` | iOS device + simulator，GZIP 压缩，仅 macOS；发布组 `ios` |
 | `exe` / `msi` | `:app:desktopApp:packageReleaseExe/Msi` | Windows |
 | `dmg` / `pkg` | `:app:desktopApp:packageReleaseDmg/Pkg` | macOS（未签名），CI 用 `macos-15-intel`、`macos-15` 分别出 x64/arm64 |
 | `deb` / `rpm` | `:app:desktopApp:packageReleaseDeb/Rpm` | Linux，由 jpackage 产出，文件名含包架构（`amd64`/`arm64`、`x86_64`/`aarch64`） |
@@ -85,7 +104,7 @@ Windows 用 `.\gradlew.bat`，其他环境用 `./gradlew`。
 命名规则：`sortrss-<artifactName>[-<arch>][-<flavor>]-<version>[.gz|.xz|...]`。
 `artifactName` 默认等于 `target`，仅在两者需不同时显式声明（当前 `app-image` 任务产出 `appimage` 文件）；
 任务名与产物名、分组均在配置期校验唯一性。安装名用 `SortRSS`，与产物名小写前缀分别来自 `ReleaseNames`。
-分组聚合为 `release-server` / `release-web` / `release-android` / `release-win` / `release-mac` / `release-linux`。
+分组聚合为 `release-server` / `release-web` / `release-android` / `release-ios` / `release-win` / `release-mac` / `release-linux`。
 
 桌面端产物只能在对应宿主系统上产出（jpackage 的平台限制）：Windows 出 `exe/msi`，macOS 出 `dmg/pkg`，Linux 出 `deb/rpm/app-image`。
 在 Windows/macOS 上验证 Linux 打包，用容器最省事（需 JDK 21 与 `rpm`、`fakeroot`、`file`）：
@@ -95,14 +114,14 @@ docker run --rm -v "$PWD":/work -w /work ubuntu:24.04 bash -lc \
   "apt-get update && apt-get install -y openjdk-21-jdk rpm fakeroot file && ./gradlew release-linux"
 ```
 
-## 5. 文档站与首页
+## 6. 文档站与首页
 
 - `:docs`：`mkdocsBuild`（`src/doc` → `build/dist`）、`mikeDeploy*`（mike 版本化，推到 `docs` 分支）。
   `src/doc/scripts/hooks.py` 从环境变量注入 `REPO_URL` / `SITE_URL` / `VERSION`。
 - `:home`：Node/npm 构建，`prepareDistribution`（接 `:docs:moveDocs`）与
   `prepareDistributionWithMike`（接 `:docs:moveMikeDocs`）把首页、docs、demo 组装到 `home/build/dist`。
 
-## 6. CI 工作流（`.github/workflows/`）
+## 7. CI 工作流（`.github/workflows/`）
 
 | 文件 | 触发 | 作用 |
 | --- | --- | --- |
@@ -110,7 +129,7 @@ docker run --rm -v "$PWD":/work -w /work ubuntu:24.04 bash -lc \
 | `deploy-doc.yml` | push `v*` 分支 | `mikeDeployPush`，发布版本化文档到 `docs` 分支 |
 | `push-dev-docker.yml` | push `dev` | `DOCKER_IMAGE_VERSION=dev,dev-<sha>` 推 dev 镜像 |
 | `realease-docker.yml` | tag `v*` | 构建并推送发布镜像 |
-| `release-binary.yml` | tag `v*` | 矩阵分平台执行 `release-<group>` 并上传 Release |
+| `release-binary.yml` | tag `v*` | 矩阵分平台执行 `release-<group>`（含 `ios`）并上传 Release；iOS 组在 `macos-15` 构建 XCFramework |
 | `clean-up.yml` | 每日定时 | 清理 GHCR 旧 dev 标签与悬空镜像 |
 | `cla.yml` / `update-cla-version.yml` | PR / `CLA.md` 变更 | CLA 签署校验与版本号维护 |
 | `auto‑create‑labels.yml` | 手动 | 初始化仓库标签 |

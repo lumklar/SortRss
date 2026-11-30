@@ -38,7 +38,7 @@
 | `docker.gradle.kts` | 读取 `docker.registry / namespace / repository`，用一条 `DockerConfig` 声明 `jvm-wasmJs` 镜像的构建与多架构推送任务 |
 | `release.gradle.kts` | `registerReleaseTasks(...)`：声明 `backend / wasmjs / js / apk / dmg / pkg / exe / msi / deb / rpm / app-image` 全部发布产物（macOS/Linux 已启用） |
 | `wrapper/gradle-wrapper.jar` | Wrapper 引导 jar，勿手改 |
-| `wrapper/gradle-wrapper.properties` | 锁定 Gradle 9.7.1、`distributionSha256Sum`，并开启 configuration cache |
+| `wrapper/gradle-wrapper.properties` | 锁定 Gradle 9.9.2、`distributionSha256Sum`，并开启 configuration cache |
 
 补充：
 
