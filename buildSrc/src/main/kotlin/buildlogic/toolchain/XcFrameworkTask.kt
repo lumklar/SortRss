@@ -70,4 +70,12 @@ fun Project.createAssembleXcFrameworkTask() {
         simulatorFramework.set(buildDir.dir("bin/iosSimulatorArm64/releaseFramework/SortRss.framework"))
         xcFramework.set(buildDir.dir("xcframework/SortRss.xcframework"))
     }
+
+    // configuration cache 会隐式开启 link* 任务并行（KT-70915）：两个 target 的
+    // Kotlin/Native LTO 同时跑，内存峰值翻倍，在 7GB 的 macos-15 M1 runner 上必现 OOM。
+    // 用 mustRunAfter 串行化两个 link，把峰值从 2×LTO 降为 1×LTO；不改动依赖图本身。
+    // 单进程内调度顺序由 Gradle 保证，与 ReleasePublishTask 的跨进程文件锁互补。
+    tasks.named("linkReleaseFrameworkIosSimulatorArm64") {
+        mustRunAfter("linkReleaseFrameworkIosArm64")
+    }
 }
