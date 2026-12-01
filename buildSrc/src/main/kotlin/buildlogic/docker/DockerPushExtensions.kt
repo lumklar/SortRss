@@ -8,10 +8,10 @@ import org.gradle.api.tasks.TaskProvider
 
 /**
  * 创建多架构 Docker 镜像发布任务（使用 `docker buildx` 构建并推送）。
- * TODO 支持签名
  *
  * 该任务支持多平台构建（如 linux/amd64、linux/arm64），并可将镜像同时推送到多个仓库。
  * 构建参数、环境变量、依赖任务均可配置，并会生成构建元数据 JSON 文件。
+ * 签名由 [createDockerSignTask] 在推送之后单独完成。
  */
 internal fun Project.createDockerPublishMultiArchTask(
     taskName: String,
@@ -134,8 +134,96 @@ internal fun Project.createDockerArchMergeTask(
     }
 }
 
-private fun DockerImageTask.configureCommon(
+/**
+ * 创建 cosign keyless 签名任务。
+ *
+ * 任务只签名、不推送：执行顺序由调用方对 push/merge 任务 `dependsOn` 保证。
+ * 开关与 cosign 路径都以 `Property` 注入，执行期解析，保持配置缓存可用。
+ */
+internal fun Project.createDockerSignTask(
+    taskName: String,
     targetName: String,
+    dockerfileDir: String,
+    projectVersion: String,
+    envImageVersion: Provider<String>,
+    envPlatforms: Provider<String>,
+    versionLatest: Boolean,
+    targetRepositories: List<String>,
+    configuredPlatforms: List<String>,
+    signEnabled: Boolean,
+    cosignBinary: Provider<String>,
+    stringEnums: List<StringEnum> = emptyList()
+): TaskProvider<DockerSignTask> {
+    return tasks.register(taskName, DockerSignTask::class.java) {
+        group = "docker-sign"
+        description = "Sign pushed Docker images with Sigstore cosign (keyless)"
+
+        configureCommon(
+            targetName = targetName,
+            dockerfileDir = dockerfileDir,
+            projectVersion = projectVersion,
+            envImageVersion = envImageVersion,
+            envPlatforms = envPlatforms,
+            versionLatest = versionLatest,
+            latest = false,
+            targetRepositories = targetRepositories,
+            configuredPlatforms = configuredPlatforms,
+            envVars = emptyMap(),
+            dependencies = emptyList(),
+            stringEnums = stringEnums
+        )
+        this.signEnabled.set(signEnabled)
+        this.cosignBinary.set(cosignBinary)
+        this.extraSignArgs.set(emptyList())
+        signatureManifest.set(layout.buildDirectory.file("docker-signatures/$taskName.json"))
+    }
+}
+
+/**
+ * 创建签名校验任务，作为发布准入：签名加上去但没人验，等于没签。
+ */
+internal fun Project.createDockerVerifyTask(
+    taskName: String,
+    targetName: String,
+    dockerfileDir: String,
+    projectVersion: String,
+    envImageVersion: Provider<String>,
+    envPlatforms: Provider<String>,
+    versionLatest: Boolean,
+    targetRepositories: List<String>,
+    configuredPlatforms: List<String>,
+    signEnabled: Boolean,
+    cosignBinary: Provider<String>,
+    identityRegexp: Provider<String>,
+    oidcIssuer: String,
+    stringEnums: List<StringEnum> = emptyList()
+): TaskProvider<DockerVerifyTask> {
+    return tasks.register(taskName, DockerVerifyTask::class.java) {
+        group = "docker-verify"
+        description = "Verify Docker image signatures against the workflow identity"
+
+        configureCommon(
+            targetName = targetName,
+            dockerfileDir = dockerfileDir,
+            projectVersion = projectVersion,
+            envImageVersion = envImageVersion,
+            envPlatforms = envPlatforms,
+            versionLatest = versionLatest,
+            latest = false,
+            targetRepositories = targetRepositories,
+            configuredPlatforms = configuredPlatforms,
+            envVars = emptyMap(),
+            dependencies = emptyList(),
+            stringEnums = stringEnums
+        )
+        this.signEnabled.set(signEnabled)
+        this.cosignBinary.set(cosignBinary)
+        this.identityRegexp.set(identityRegexp)
+        this.oidcIssuer.set(oidcIssuer)
+    }
+}
+
+private fun DockerImageTask.configureCommon(    targetName: String,
     dockerfileDir: String,
     projectVersion: String,
     envImageVersion: Provider<String>,

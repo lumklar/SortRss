@@ -10,4 +10,7 @@ package buildlogic.constant
 object EnvConstant {
     const val DOCKER_PLATFORMS = "DOCKER_PLATFORMS"
     const val DOCKER_IMAGE_VERSION = "DOCKER_IMAGE_VERSION"
+
+    /** cosign 可执行文件路径/名称，默认 `cosign`（PATH 上查找）。 */
+    const val COSIGN_BIN = "COSIGN_BIN"
 }

@@ -16,6 +16,15 @@ object PropertiesContant {
     const val DOCKER_REPOSITORY = DOCKER_PREFIX + "repository"
     const val DOCKER_TAG_SUFFIX = DOCKER_PREFIX + "tag.suffix"
 
+    /** 是否对推送的镜像做 Sigstore 签名；默认关闭，只在 CI 显式打开。 */
+    const val DOCKER_SIGN_ENABLED = DOCKER_PREFIX + "sign.enabled"
+
+    /** 校验签名时的证书身份（正则）；留空则由 GitHub Actions 环境变量推导。 */
+    const val DOCKER_SIGN_IDENTITY = DOCKER_PREFIX + "sign.identity"
+
+    /** 校验签名时的 OIDC 签发方，默认 GitHub Actions。 */
+    const val DOCKER_SIGN_OIDC_ISSUER = DOCKER_PREFIX + "sign.oidc.issuer"
+
     const val SITE_URL = "site.url"
     const val REPO_URL = "repo.url"
 }
