@@ -8,6 +8,7 @@ on:
 permissions:
   contents: read
   packages: write          # 推送到 ghcr.io 必需
+  id-token: write          # keyless 签名：换取 GitHub OIDC token（Fulcio 证书 + Rekor）
 
 concurrency:
   group: "docker-dev"
@@ -58,6 +59,14 @@ jobs:
         uses: docker/setup-buildx-action@v4
 
       # ------------------------------------------------------------
+      # 3.5 安装 cosign（keyless 签名，无需私钥；版本固定避免行为漂移）
+      # ------------------------------------------------------------
+      - name: Install cosign
+        uses: sigstore/cosign-installer@v3
+        with:
+          cosign-release: 'v2.4.1'
+
+      # ------------------------------------------------------------
       # 4. 执行 Gradle 任务
       # ------------------------------------------------------------
       - name: Setup Gradle
@@ -68,10 +77,10 @@ jobs:
       - name: Make gradlew executable
         run: chmod +x gradlew
 
-      - name: Build and Push Docker Images
-        # 指定需要构建的镜像版本名称
+      - name: Build, Push and Sign Docker Images
+        # 指定需要构建的镜像版本名称；sign 任务已 dependsOn 推送任务
         run: |
           SHORT_SHA=$(git rev-parse --short HEAD)
-          DOCKER_IMAGE_VERSION="dev,dev-$SHORT_SHA" ./gradlew pushMultiArchFlavorDockerImageJvmWasmJsNetwork
+          DOCKER_IMAGE_VERSION="dev,dev-$SHORT_SHA" ./gradlew signAllDockerImages verifyAllDockerImages -Pdocker.sign.enabled=true
         env:
           DOCKER_PLATFORMS: linux/amd64,linux/arm64

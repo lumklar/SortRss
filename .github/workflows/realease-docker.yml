@@ -8,6 +8,7 @@ on:
 permissions:
   contents: read
   packages: write          # 推送到 ghcr.io 必需
+  id-token: write          # keyless 签名：换取 GitHub OIDC token（Fulcio 证书 + Rekor）
 
 concurrency:
   group: "docker"
@@ -58,6 +59,14 @@ jobs:
         uses: docker/setup-buildx-action@v4
 
       # ------------------------------------------------------------
+      # 3.5 安装 cosign（keyless 签名，无需私钥；版本固定避免行为漂移）
+      # ------------------------------------------------------------
+      - name: Install cosign
+        uses: sigstore/cosign-installer@v3
+        with:
+          cosign-release: 'v2.4.1'
+
+      # ------------------------------------------------------------
       # 4. 执行 Gradle 任务（带多平台环境变量）
       # ------------------------------------------------------------
       - name: Setup Gradle
@@ -69,5 +78,7 @@ jobs:
         run: chmod +x gradlew
 
       # TODO 如果将来有native版本，需要考虑缓存问题
-      - name: Build and Push Docker Images
-        run: ./gradlew pushAllMultiArchFlavorDockerImage
+      # sign 任务 dependsOn 对应 push 任务：一次调用完成「推送 → 签名 → 校验」。
+      # 签名默认关闭，必须显式 -Pdocker.sign.enabled=true，避免本地误触发（本地无 OIDC 会失败）。
+      - name: Build, Push and Sign Docker Images
+        run: ./gradlew signAllDockerImages verifyAllDockerImages -Pdocker.sign.enabled=true
