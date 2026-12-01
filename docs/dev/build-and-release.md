@@ -70,8 +70,12 @@ Windows 用 `.\gradlew.bat`，其他环境用 `./gradlew`。
 | `pushMultiArchFlavorDockerImageJvmWasmJsNetwork` | `docker buildx` 一次构建推送多平台镜像（原有入口） |
 | `pushArchDockerImageJvmWasmJsNetwork<Platform>` | 单平台构建推送，标签带 `-linux-amd64` 等后缀（不推裸标签）；未选中的平台自动跳过 |
 | `mergeArchDockerImageJvmWasmJsNetwork` | `docker buildx imagetools create`，把单平台镜像合成多架构清单；自动依赖全部 `pushArch*` |
+| `signDockerImageJvmWasmJsNetwork` | `cosign sign --recursive`，对 `pushMultiArch*` 已推送镜像的索引 digest 签名；默认关闭，`-Pdocker.sign.enabled=true` 才执行 |
+| `signArchDockerImageJvmWasmJsNetwork` | 逐架构流程的签名，依赖 `mergeArch*`，签合并后的裸标签而不是 `tag-<platform>` |
+| `verifyDockerImageJvmWasmJsNetwork` | `cosign verify`，断言证书身份与 OIDC 签发方；依赖对应签名任务 |
 | `buildAllDockerImages` / `buildAllFlavorDockerImages` / `pushAllMultiArchFlavorDockerImage` | 聚合入口（原有） |
 | `pushAllArchFlavorDockerImage` / `mergeAllArchFlavorDockerImage` | 新流程聚合入口：先推全部单架构镜像，再合并清单 |
+| `signAllDockerImages` / `signAllArchDockerImages` / `verifyAllDockerImages` | 签名与校验聚合入口 |
 
 - 镜像名 `registry/namespace/repository:<version>-jvm-wasm-js[-network]`，默认 `ghcr.io/lumklar/sortrss`。
 - 平台列表默认来自 `DockerConfig.platforms`，可用环境变量 `DOCKER_PLATFORMS`（逗号分隔）覆盖；
@@ -84,6 +88,33 @@ Windows 用 `.\gradlew.bat`，其他环境用 `./gradlew`。
 - 并发安全：依赖任务的子 Gradle 调用按依赖集合、docker 命令按镜像标签分别加文件锁，
   锁文件在根项目 `build/docker-locks/`，不入库；不同平台/风味的镜像可以并行，相同标签串行。
 - Dockerfile 见 `scripts/docker/jvm-with-frontend/`，构建上下文是仓库根。
+
+### 4.1 镜像签名（Sigstore cosign，keyless）
+
+签名由 `DockerSignTask`（`signDockerImage*`）与 `DockerVerifyTask`（`verifyDockerImage*`）承担，
+签名任务 `dependsOn` 对应的 push / merge 任务，因此 `gradlew signAllDockerImages` 一条命令完成
+「推送 → 签名」，`verifyAllDockerImages` 在其后校验。
+
+| 配置项 | 默认值 | 作用 |
+| --- | --- | --- |
+| `docker.sign.enabled`（`-P` / `DOCKER_SIGN_ENABLED`） | `false` | 是否真正执行签名与校验；本地默认关闭，CI 显式打开 |
+| `docker.sign.identity` | 空（由 CI 环境推导） | 校验时的证书身份正则，锚定到具体 workflow + ref |
+| `docker.sign.oidc.issuer` | `https://token.actions.githubusercontent.com` | 校验时的 OIDC 签发方 |
+| `COSIGN_BIN`（环境变量） | `cosign` | cosign 可执行文件路径 |
+
+- **无长期私钥**：身份来自 GitHub Actions OIDC，CI 需要 `permissions: id-token: write` 与
+  `sigstore/cosign-installer`；签名证书与记录写入 Fulcio / Rekor，仓库不存密钥。
+- **签 digest 不签 tag**：执行期用 `docker buildx imagetools inspect` 解析 registry 返回的索引 digest，
+  再 `cosign sign --recursive repo@sha256:...`。tag 可被重指，digest 不会；`--recursive` 让多架构
+  子清单也带签名，避免只签索引时单个平台镜像可被替换。
+- **校验必须断言身份**：只验「存在签名」等于没验。默认正则由 `GITHUB_SERVER_URL` +
+  `GITHUB_WORKFLOW_REF` 拼成 `^https://github\.com/<owner>/<repo>/\.github/workflows/<file>@<ref>$`，
+  即“只有这个 workflow 的这个 ref 签的才算”；本地可用 `-Pdocker.sign.identity='<regex>'` 覆盖。
+- 签名清单（ref + digest + 时间）落 `build/docker-signatures/<task>.json`，不入库，供审计比对。
+- 逐架构流程里的 `tag-<platform>` 中间标签**不在签名范围**（它们是合并用的临时产物），
+  消费方应只使用裸标签；发布物/部署清单建议按 digest 引用并 `cosign verify repo@sha256:...`。
+- 私有镜像注意：keyless 会把仓库名与 digest 写入**公开** Rekor 透明日志；镜像私有且介意时改用
+  key pair 或自建 Rekor（`--rekor-url`）。
 
 ## 5. 发布产物
 
@@ -127,8 +158,8 @@ docker run --rm -v "$PWD":/work -w /work ubuntu:24.04 bash -lc \
 | --- | --- | --- |
 | `deploy-page.yml` | push `main` | `mikeDeployLatest` + `:home:prepareDistributionWithMike` → 推 `gh-pages` |
 | `deploy-doc.yml` | push `v*` 分支 | `mikeDeployPush`，发布版本化文档到 `docs` 分支 |
-| `push-dev-docker.yml` | push `dev` | `DOCKER_IMAGE_VERSION=dev,dev-<sha>` 推 dev 镜像 |
-| `realease-docker.yml` | tag `v*` | 构建并推送发布镜像 |
+| `push-dev-docker.yml` | push `dev` | `DOCKER_IMAGE_VERSION=dev,dev-<sha>` 推 dev 镜像，并以 keyless 签名 + 校验 |
+| `realease-docker.yml` | tag `v*` | 构建、推送并签名发布镜像（`gradlew signAllDockerImages verifyAllDockerImages`） |
 | `release-binary.yml` | tag `v*` | 矩阵分平台执行 `release-<group>`（含 `ios`）并上传 Release；iOS 组在 `macos-15` 构建 XCFramework |
 | `clean-up.yml` | 每日定时 | 清理 GHCR 旧 dev 标签与悬空镜像 |
 | `cla.yml` / `update-cla-version.yml` | PR / `CLA.md` 变更 | CLA 签署校验与版本号维护 |
