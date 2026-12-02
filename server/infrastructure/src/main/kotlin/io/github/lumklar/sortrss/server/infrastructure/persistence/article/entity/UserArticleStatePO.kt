@@ -20,6 +20,18 @@ class UserArticleStatePO(
     @Column(name = "starred", nullable = false)
     var starred: Boolean? = false,
 
+    @Column(name = "opened_at", nullable = true)
+    var openedAt: Instant? = null,
+
+    @Column(name = "dwell_ms", nullable = false)
+    var dwellMs: Long = 0,
+
+    @Column(name = "scroll_depth", nullable = false)
+    var scrollDepth: Double = 0.0,
+
+    @Column(name = "read_completed", nullable = false)
+    var readCompleted: Boolean = false,
+
     @CreationTimestamp
     @Column(name = "gmt_create", nullable = false, updatable = false)
     var gmtCreate: Instant? = null,

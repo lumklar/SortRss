@@ -1,5 +1,6 @@
 package io.github.lumklar.sortrss.common.domain.model.article
 
+import kotlin.time.Clock
 import kotlin.time.Instant
 
 /**
@@ -15,7 +16,9 @@ class Article private constructor(
     val link: String,
     val publishedAt: Instant,      // 发布时间戳（毫秒）
     val updatedAt: Instant?,       // 最后更新时间戳（毫秒）
-    val guid: String? = null    // 新增：源端全局唯一标识符
+    val guid: String? = null,      // 源端全局唯一标识符
+    val receivedAt: Instant = Clock.System.now(),  // 入库时间（Digest 窗口依据，D2）
+    val fingerprint: String = ""   // 内容指纹（普通索引，非唯一；D8）
 ) {
     companion object {
         /**
@@ -32,7 +35,9 @@ class Article private constructor(
             link: String,
             publishedAt: Instant,
             updatedAt: Instant? = null,
-            guid: String? = null       // 新增参数
+            guid: String? = null,
+            fingerprint: String = "",
+            receivedAt: Instant = Clock.System.now()
         ): Article {
             require(title.isNotBlank()) { throw ArticleTitleEmptyException() }
             require(link.isNotBlank()) { throw ArticleLinkEmptyException() }
@@ -45,7 +50,9 @@ class Article private constructor(
                 link = link.trim(),
                 publishedAt = publishedAt,
                 updatedAt = updatedAt,
-                guid = guid?.trim()
+                guid = guid?.trim(),
+                receivedAt = receivedAt,
+                fingerprint = fingerprint.trim()
             )
         }
 
@@ -61,9 +68,11 @@ class Article private constructor(
             link: String,
             publishedAt: Instant,
             updatedAt: Instant?,
-            guid: String? = null       // 新增参数
+            guid: String? = null,
+            fingerprint: String = "",
+            receivedAt: Instant = Clock.System.now()
         ): Article {
-            return Article(id, title, author, summary, content, link, publishedAt, updatedAt, guid)
+            return Article(id, title, author, summary, content, link, publishedAt, updatedAt, guid, receivedAt, fingerprint)
         }
     }
 
@@ -99,5 +108,5 @@ class Article private constructor(
         link: String,
         updatedAt: Instant?,
         guid: String?
-    ): Article = Article(id, title, author, summary, content, link, publishedAt, updatedAt, guid)
+    ): Article = Article(id, title, author, summary, content, link, publishedAt, updatedAt, guid, receivedAt, fingerprint)
 }

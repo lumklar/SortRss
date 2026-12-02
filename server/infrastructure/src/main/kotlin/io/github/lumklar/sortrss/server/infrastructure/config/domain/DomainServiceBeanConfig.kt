@@ -14,6 +14,8 @@ import io.github.lumklar.sortrss.common.domain.service.DataSourceAccessService
 import io.github.lumklar.sortrss.common.domain.service.DataSourceManagementService
 import io.github.lumklar.sortrss.common.domain.service.ExternalAccountService
 import io.github.lumklar.sortrss.common.domain.service.FolderMembershipService
+import io.github.lumklar.sortrss.common.domain.service.ReadingCompletionPolicy
+import io.github.lumklar.sortrss.common.domain.shared.ability.AccessKeyGenerator
 import io.github.lumklar.sortrss.common.domain.shared.ability.IdGenerator
 import io.github.lumklar.sortrss.common.domain.shared.ability.datasource.FeedServiceFactory
 import org.springframework.context.annotation.Bean
@@ -60,13 +62,15 @@ class DomainServiceBeanConfig {
         feedServiceFactory: FeedServiceFactory,
         dataSourceRepository: DataSourceRepository,
         userRepository: UserRepository,
-        idGenerator: IdGenerator<DataSourceId>
+        idGenerator: IdGenerator<DataSourceId>,
+        accessKeyGenerator: AccessKeyGenerator
     ): DataSourceManagementService {
         return DataSourceManagementService(
             feedServiceFactory,
             dataSourceRepository,
             userRepository,
-            idGenerator
+            idGenerator,
+            accessKeyGenerator
         )
     }
 
@@ -76,13 +80,19 @@ class DomainServiceBeanConfig {
         userIdGenerator: IdGenerator<UserId>,
         userRepository: UserRepository,
         dataSourceRepository: DataSourceRepository,
-        dataSourceManagementService: DataSourceManagementService
+        dataSourceManagementService: DataSourceManagementService,
+        accessKeyGenerator: AccessKeyGenerator
     ): DataSourceAccessService {
         return DataSourceAccessService(
             userIdGenerator,
             userRepository,
             dataSourceRepository,
-            dataSourceManagementService
+            dataSourceManagementService,
+            accessKeyGenerator
         )
     }
+
+    /** 读完置信判定规则（纯领域逻辑）。 */
+    @Bean
+    fun readingCompletionPolicy(): ReadingCompletionPolicy = ReadingCompletionPolicy()
 }

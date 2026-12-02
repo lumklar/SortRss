@@ -30,10 +30,16 @@ class DataSourceRepositoryImpl(
     override fun findByUserId(userId: UserId): List<DataSource> =
         jpaRepository.findByUserId(userId.value.toJavaUuid()).map { it.toDomain() }
 
+    override fun findAll(): List<DataSource> =
+        jpaRepository.findAll().map { it.toDomain() }
+
     override fun findByConnectionDetails(details: DataSourceConnectionDetails): DataSource? {
         val uniqueKey = details.identityKey
         return jpaRepository.findByUniqueKey(uniqueKey)?.toDomain()
     }
+
+    override fun findByAccessKey(accessKey: String): DataSource? =
+        jpaRepository.findByAccessKey(accessKey)?.toDomain()
 
     override fun existsByConnectionDetails(details: DataSourceConnectionDetails): Boolean {
         val uniqueKey = details.identityKey
