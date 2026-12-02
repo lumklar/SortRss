@@ -8,6 +8,7 @@ import io.github.lumklar.sortrss.server.infrastructure.persistence.article.conve
 import io.github.lumklar.sortrss.server.infrastructure.persistence.article.convert.toPO
 import io.github.lumklar.sortrss.server.infrastructure.persistence.article.repository.jpa.ArticleJpaRepository
 import org.springframework.stereotype.Component
+import kotlin.time.Instant
 import kotlin.uuid.toJavaUuid
 
 @Component
@@ -32,6 +33,16 @@ class ArticleRepositoryImpl(
     override fun findAllByIds(ids: List<ArticleId>): List<Article> =
         jpaRepo.findAllByIdIn(ids.map { it.value.toJavaUuid() })
             .map { it.toDomain() }
+
+    override fun findByFingerprint(fingerprint: String): Article? =
+        jpaRepo.findFirstByFingerprint(fingerprint)?.let { it.toDomain() }
+
+    override fun findAllByReceivedAtBetween(from: Instant, to: Instant): List<Article> =
+        jpaRepo.findAllByReceivedAtBetween(toJava(from), toJava(to))
+            .map { it.toDomain() }
+
+    private fun toJava(instant: Instant): java.time.Instant =
+        java.time.Instant.ofEpochMilli(instant.toEpochMilliseconds())
 
     override fun delete(id: ArticleId) {
         jpaRepo.deleteById(id.value.toJavaUuid())

@@ -25,4 +25,11 @@ interface FeedApi {
      */
     @ApiRoute(FeedRoute.FEED_GOOGLE, HttpMethod.GET)
     suspend fun googleFeed(request: GoogleFeedRequest): String
+
+    /**
+     * 凭系统凭证获取聚合信息。凭证通过 X-Access-Key 请求 header 传递，不放 body / URL（D17）。
+     * 返回结构化 Digest 的视图：format=rss（默认）输出 RSS XML，format=json 输出 JSON。
+     */
+    @ApiRoute(FeedRoute.FEED_BY_KEY, HttpMethod.GET)
+    suspend fun feedByKey(accessKey: String, format: String?): String
 }

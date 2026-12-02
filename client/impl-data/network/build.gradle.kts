@@ -46,6 +46,7 @@ kotlin {
         commonMain.dependencies {
             implementation(project(":client:contract:data"))
             implementation(project(":common:api"))
+            implementation(libs.kotlinx.coroutines.core)
             implementation(libs.kotlin.insert)
         }
         commonTest.dependencies {

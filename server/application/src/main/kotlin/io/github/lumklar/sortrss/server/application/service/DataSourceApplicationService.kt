@@ -5,4 +5,7 @@ import io.github.lumklar.sortrss.server.application.pojo.datasource.dto.DataSour
 
 interface DataSourceApplicationService {
     suspend fun getOrCreateDataSource(command: GetOrCreateDataSourceCommand): DataSourceDTO
+
+    /** 按系统凭证定位数据源；凭证无效或未签发时抛应用层异常。 */
+    suspend fun findByAccessKey(accessKey: String): DataSourceDTO
 }

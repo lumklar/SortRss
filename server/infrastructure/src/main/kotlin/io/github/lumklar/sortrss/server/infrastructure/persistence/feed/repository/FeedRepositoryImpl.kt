@@ -42,6 +42,10 @@ class FeedRepositoryImpl(
         return feedJpaRepository.existsByFeedUrl(feedUrl)
     }
 
+    override fun findByFeedUrl(feedUrl: String): Feed? {
+        return feedJpaRepository.findByFeedUrl(feedUrl)?.let { it.toDomain() }
+    }
+
     @Transactional
     override fun addArticle(feedArticle: FeedArticle) {
         val po = feedArticle.toPO()

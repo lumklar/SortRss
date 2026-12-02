@@ -72,7 +72,7 @@
 | `docs/` | MkDocs 站点构建与 mike 版本化部署 | `MikeDeployConfig.kt`（工作目录、分支、版本列表）、`MkDockerExtensions.kt`（`createMikeDeployTask`，产出 `install / deploy / deployPush / deployLatest / unpack` 任务）、`MkDocsDeployTask.kt`（调用 mike 的任务本体） |
 | `flavors/` | “数据风味”枚举与配置解析 | `StringEnum.kt`（枚举统一接口，含 envKey 推导）、`FlavorEnum.kt`（`DataFlavor`：`mock` / `network` / `local`）、`FlavorUtils.kt`（`matchEnum`、`getFlavorEnum`） |
 | `release/` | 产物发布：跑模块任务 → 匹配产物 → 拷贝/压缩到 `build/release` | `ReleaseConfig.kt`（`target` 任务名 / `artifactName` 产物名解耦，配置期校验唯一）、`ReleaseNames.kt`（安装名 SortRSS、产物前缀 sortrss 的共享来源）、`CompressionMode.kt`（NONE/GZIP/BZIP2/XZ/LZMA/ZSTANDARD/DEFLATE，默认参数已固化）、`ReleaseExtensions.kt`（`registerReleaseTasks`，生成 `release-<target>[-<env>]`、`release-<group>`、`release-all`）、`ReleasePublishTask.kt`（跨进程文件锁、打包压缩、重命名） |
-| `toolchain/` | 调用外部工具的基础任务 | `GitTask.kt`（`GitArchiveUnpackTask`：从指定分支导出 tar.gz 并解压，供 mike 取历史版本）、`PythonTask.kt`（`PipInstallTask`：按 requirements.txt 装依赖） |
+| `toolchain/` | 调用外部工具的基础任务 | `GitTask.kt`（`GitArchiveUnpackTask`：从指定分支导出 tar.gz 并解压，供 mike 取历史版本）、`PythonTask.kt`（`PipInstallTask`：按 requirements.txt 装依赖）、`XcFrameworkTask.kt`（`createAssembleXcFrameworkTask`：装配 `assembleReleaseXCFramework`，用 `@Inject ExecOperations` 调 xcodebuild，避免脚本闭包破坏 configuration cache） |
 | `utils/` | 通用工具 | `ConfigUtils.kt`（`getConfigString` 五级优先级、`getEnvString` 只从 env 读）、`EnvPropertyConverter.kt`（`DATABASE_URL` ↔ `database.url`）、`GradleUtils.kt`（`gradlewPath()` 跨平台）、`NameUtils.kt`（kebab / lowerCamel 转换、版本号校验） |
 
 ### 3.3 关键约定

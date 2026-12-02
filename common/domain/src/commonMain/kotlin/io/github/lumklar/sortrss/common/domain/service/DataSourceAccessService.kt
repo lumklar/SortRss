@@ -4,6 +4,7 @@ import io.github.lumklar.sortrss.common.domain.model.datasource.DataSourceId
 import io.github.lumklar.sortrss.common.domain.model.datasource.DataSourceRepository
 import io.github.lumklar.sortrss.common.domain.model.datasource.ValidatedConnectionDetails
 import io.github.lumklar.sortrss.common.domain.model.user.*
+import io.github.lumklar.sortrss.common.domain.shared.ability.AccessKeyGenerator
 import io.github.lumklar.sortrss.common.domain.shared.ability.IdGenerator
 import io.github.lumklar.sortrss.common.domain.shared.enums.DataSourceType
 
@@ -11,7 +12,8 @@ class DataSourceAccessService(
     private val userIdGenerator: IdGenerator<UserId>,
     private val userRepository: UserRepository,
     private val dataSourceRepository: DataSourceRepository,
-    private val dataSourceManagementService: DataSourceManagementService
+    private val dataSourceManagementService: DataSourceManagementService,
+    private val accessKeyGenerator: AccessKeyGenerator
 ) {
     /**
      * 根据远程数据源连接详情，获取或创建对应的匿名用户。
@@ -37,14 +39,21 @@ class DataSourceAccessService(
             }
 
             // 如果连接详情不完全一致（如密码变化），则更新
-            if (!existingDataSource.connectionDetails.hasSameContentAs(connectionDetails)) {
+            val detailsChanged = !existingDataSource.connectionDetails.hasSameContentAs(connectionDetails)
+            if (detailsChanged) {
                 existingDataSource.updateConnectionDetails(connectionDetails)
+            }
+
+            // 字段上线前已存在的数据源没有凭证，此处补签并落库；已有凭证保持不变（D14）
+            val keyIssued = existingDataSource.ensureAccessKey(accessKeyGenerator)
+            if (detailsChanged || keyIssued) {
                 dataSourceRepository.save(existingDataSource)
             }
 
             return DataSourceAccessResult(
                 userId = existingDataSource.userId,
                 dataSourceId = existingDataSource.id,
+                accessKey = existingDataSource.accessKey,
                 isNewUser = false,
                 isNewDataSource = false
             )
@@ -66,6 +75,7 @@ class DataSourceAccessService(
         return DataSourceAccessResult(
             userId = newUserId,
             dataSourceId = dataSource.id,
+            accessKey = dataSource.accessKey,
             isNewUser = true,
             isNewDataSource = true
         )
@@ -83,6 +93,7 @@ class DataSourceAccessService(
 data class DataSourceAccessResult(
     val userId: UserId,
     val dataSourceId: DataSourceId,
+    val accessKey: String,
     val isNewUser: Boolean,
     val isNewDataSource: Boolean
 )

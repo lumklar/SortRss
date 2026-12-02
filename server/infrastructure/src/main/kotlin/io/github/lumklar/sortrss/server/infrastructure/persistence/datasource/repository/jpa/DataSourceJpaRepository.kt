@@ -10,4 +10,5 @@ interface DataSourceJpaRepository : JpaRepository<DataSourcePo, UUID> {
     fun findByUserId(userId: UUID): List<DataSourcePo>
     fun existsByUniqueKey(uniqueKey: String): Boolean
     fun findByUniqueKey(uniqueKey: String): DataSourcePo?
+    fun findByAccessKey(accessKey: String): DataSourcePo?
 }

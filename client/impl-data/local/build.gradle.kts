@@ -45,6 +45,7 @@ kotlin {
         // 公共代码（所有平台共享）
         commonMain.dependencies {
             implementation(project(":client:contract:data"))
+            implementation(libs.kotlinx.coroutines.core)
             implementation(libs.kotlin.insert)
         }
         commonTest.dependencies {

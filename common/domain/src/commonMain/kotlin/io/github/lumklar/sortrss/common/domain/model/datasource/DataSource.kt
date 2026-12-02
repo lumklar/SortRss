@@ -14,10 +14,15 @@ class DataSource private constructor(
     val type: DataSourceType,
     val name: DataSourceName,
     connectionDetails: DataSourceConnectionDetails,
+    accessKey: String,
     lastSyncTime: Instant? = null,
     lastAllReadAt: Instant? = null   // 新增：用户全部已读时间戳
 ) {
     var connectionDetails: DataSourceConnectionDetails = connectionDetails
+        private set
+
+    /** 系统凭证：首次接入时签发，供后续凭此获取聚合信息；不做轮换（D14）。 */
+    var accessKey: String = accessKey
         private set
 
     var lastSyncTime: Instant? = lastSyncTime
@@ -35,7 +40,8 @@ class DataSource private constructor(
             userId: UserId,
             type: DataSourceType,
             name: String,
-            connectionDetails: DataSourceConnectionDetails
+            connectionDetails: DataSourceConnectionDetails,
+            accessKey: String
         ): DataSource {
             val datasourceName = DataSourceName.fromString(name)
 
@@ -50,6 +56,7 @@ class DataSource private constructor(
                 type = type,
                 name = datasourceName,
                 connectionDetails = connectionDetails,
+                accessKey = accessKey,
                 lastSyncTime = null,
                 lastAllReadAt = null   // 新数据源明确置为 null
             )
@@ -66,6 +73,7 @@ class DataSource private constructor(
             type: DataSourceType,
             name: String,
             connectionDetails: DataSourceConnectionDetails,
+            accessKey: String,
             lastSyncTime: Instant? = null,
             lastAllReadAt: Instant? = null
         ): DataSource {
@@ -76,6 +84,7 @@ class DataSource private constructor(
                 type = type,
                 name = datasourceName,
                 connectionDetails = connectionDetails,
+                accessKey = accessKey,
                 lastSyncTime = lastSyncTime,
                 lastAllReadAt = lastAllReadAt
             )
@@ -97,6 +106,17 @@ class DataSource private constructor(
         }
 
         this.connectionDetails = newDetails
+    }
+
+    /**
+     * 为历史数据源补签系统凭证（字段上线前创建的数据源为空）。
+     * 已有非空凭证时保持不变——凭证不轮换（D14）。
+     * @return 是否实际签发了新凭证
+     */
+    fun ensureAccessKey(generator: io.github.lumklar.sortrss.common.domain.shared.ability.AccessKeyGenerator): Boolean {
+        if (accessKey.isNotBlank()) return false
+        accessKey = generator.next()
+        return true
     }
 
     /**

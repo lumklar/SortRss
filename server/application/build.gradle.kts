@@ -36,6 +36,7 @@ dependencies {
     // Kotlin
     implementation(libs.kotlin.stdlib)
     implementation(libs.kotlin.reflect)
+    implementation(libs.kotlinx.coroutines.core.jvm)
 
     //日志
     implementation(libs.kotlin.logging.jvm)
@@ -55,6 +56,10 @@ dependencies {
     implementation(libs.rome)
     implementation(libs.rome.modules)
     implementation(libs.rome.utils)
+
+    // JSON 视图（Digest 结构化出口）
+    implementation(libs.jackson.core)
+    implementation(libs.jackson.module)
 
     // 测试
     testImplementation(libs.spring.boot.starter.test)
