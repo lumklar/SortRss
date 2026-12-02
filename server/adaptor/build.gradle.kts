@@ -51,4 +51,5 @@ dependencies {
 
     // 测试
     testImplementation(libs.spring.boot.starter.test)
+    testRuntimeOnly(libs.junit.platform.launcher)
 }

@@ -2,6 +2,7 @@ package io.github.lumklar.sortrss.common.domain.service
 
 import io.github.lumklar.sortrss.common.domain.model.datasource.*
 import io.github.lumklar.sortrss.common.domain.model.user.*
+import io.github.lumklar.sortrss.common.domain.shared.ability.AccessKeyGenerator
 import io.github.lumklar.sortrss.common.domain.shared.ability.IdGenerator
 import io.github.lumklar.sortrss.common.domain.shared.ability.datasource.FeedServiceFactory
 import io.github.lumklar.sortrss.common.domain.shared.enums.DataSourceType
@@ -10,7 +11,8 @@ class DataSourceManagementService(
     private val feedServiceFactory: FeedServiceFactory,
     private val dataSourceRepository: DataSourceRepository,
     private val userRepository: UserRepository,   // 新增依赖
-    private val idGenerator: IdGenerator<DataSourceId>
+    private val idGenerator: IdGenerator<DataSourceId>,
+    private val accessKeyGenerator: AccessKeyGenerator
 ) {
     /**
      * 验证连接，并返回已验证的值对象。
@@ -59,7 +61,8 @@ class DataSourceManagementService(
             userId = userId,
             type = type,
             name = name,
-            connectionDetails = connectionDetails
+            connectionDetails = connectionDetails,
+            accessKey = accessKeyGenerator.next()
         )
         return dataSourceRepository.save(dataSource)
     }

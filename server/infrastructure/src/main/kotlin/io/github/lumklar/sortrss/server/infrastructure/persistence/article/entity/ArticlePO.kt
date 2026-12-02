@@ -11,7 +11,9 @@ import java.util.*
     name = "article",
     uniqueConstraints = [UniqueConstraint(columnNames = ["guid"])],
     indexes = [
-        Index(name = "idx_article_published_at", columnList = "published_at")
+        Index(name = "idx_article_published_at", columnList = "published_at"),
+        Index(name = "idx_article_received_at", columnList = "received_at"),
+        Index(name = "idx_article_fingerprint", columnList = "fingerprint")
     ]
 )
 class ArticlePO(
@@ -39,6 +41,14 @@ class ArticlePO(
 
     @Column(name = "guid", length = 512)
     var guid: String? = null,
+
+    /** 入库时间（Digest 窗口依据）。 */
+    @Column(name = "received_at")
+    var receivedAt: Instant? = null,
+
+    /** 内容指纹（普通索引，非唯一）。 */
+    @Column(name = "fingerprint", length = 64)
+    var fingerprint: String? = null,
 
     @Column(name = "content_modified_time")
     var contentModifiedTime: Instant? = null,

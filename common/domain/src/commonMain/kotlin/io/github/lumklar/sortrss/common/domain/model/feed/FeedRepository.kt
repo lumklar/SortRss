@@ -24,6 +24,11 @@ interface FeedRepository {
      */
     fun existsByFeedUrl(feedUrl: String): Boolean
 
+    /**
+     * 按 feedUrl 查询（同步时复用已存在的 Feed）。
+     */
+    fun findByFeedUrl(feedUrl: String): Feed?
+
     // ---- 文章关联管理 (FeedArticle) ----
 
     /**

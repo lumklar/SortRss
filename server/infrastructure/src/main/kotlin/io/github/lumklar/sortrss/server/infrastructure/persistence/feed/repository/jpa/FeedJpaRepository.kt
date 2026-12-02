@@ -6,4 +6,5 @@ import java.util.*
 
 interface FeedJpaRepository : JpaRepository<FeedPo, UUID> {
     fun existsByFeedUrl(feedUrl: String): Boolean
+    fun findByFeedUrl(feedUrl: String): FeedPo?
 }

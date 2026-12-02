@@ -17,6 +17,7 @@ fun DataSource.toPO(): DataSourcePo {
         name = this.name.value,
         connectionDetails = DataSourceConnectionDetailsConverter().convertToDatabaseColumn(this.connectionDetails),
         uniqueKey = this.connectionDetails.identityKey,
+        accessKey = this.accessKey.takeIf { it.isNotBlank() },
         lastSyncTime = this.lastSyncTime.toJavaInstantOrNull(),
         lastAllReadAt = this.lastAllReadAt.toJavaInstantOrNull(),
         gmtCreate = null,
@@ -39,6 +40,8 @@ fun DataSourcePo.toDomain(): DataSource {
         type = type,
         name = name,
         connectionDetails = connectionDetails,
+        // 历史行 access_key 为空：重建为空串，由领域服务在接入时补签
+        accessKey = this.accessKey ?: "",
         lastSyncTime = this.lastSyncTime.toKotlinInstantOrNull(),
         lastAllReadAt = this.lastAllReadAt.toKotlinInstantOrNull()
     )

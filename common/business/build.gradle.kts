@@ -49,10 +49,8 @@ kotlin {
             implementation(project(":common:shared"))
         }
         commonTest.dependencies {
-//                implementation(libs.kotlin.test)
-//                implementation(libs.kotlin.test.common)
-//                implementation(libs.kotlinx.coroutines.core)
-//                implementation(libs.ktor.client.core)
+            implementation(libs.kotlin.test)
+            implementation(libs.kotlinx.coroutines.core)
         }
     }
 }

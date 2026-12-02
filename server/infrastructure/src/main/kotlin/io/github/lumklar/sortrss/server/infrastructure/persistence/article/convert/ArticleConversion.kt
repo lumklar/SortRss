@@ -20,6 +20,8 @@ fun Article.toPO(): ArticlePO {
         link = this.link,
         publishedAt = this.publishedAt.toJavaInstant(),
         guid = this.guid,
+        receivedAt = this.receivedAt.toJavaInstant(),
+        fingerprint = this.fingerprint.ifBlank { null },
         contentModifiedTime = this.updatedAt.toJavaInstantOrNull(),
         gmtCreate = null,
         gmtModify = null
@@ -41,6 +43,8 @@ fun ArticlePO.toDomain(): Article {
         link = link,
         publishedAt = publishedAt.toKotlinInstant(),
         updatedAt = this.contentModifiedTime.toKotlinInstantOrNull(),
-        guid = this.guid
+        guid = this.guid,
+        fingerprint = this.fingerprint.orEmpty(),
+        receivedAt = this.receivedAt?.toKotlinInstant() ?: publishedAt.toKotlinInstant()
     )
 }
